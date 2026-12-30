@@ -77,7 +77,7 @@ A directory navigator using `fd` and `fzf`. The cell holds the path of the selec
 
 ## ENVIRONMENT
 
-**`SHELL`**: The shell used to execute commands. Must support `-c`. Defaults to `/bin/sh` if unset.
+`SHELL`: The shell used to execute commands. Must support `-c`. Defaults to `/bin/sh` if unset.
 
 ## EXIT STATUS
 
