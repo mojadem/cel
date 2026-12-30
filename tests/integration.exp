@@ -1,0 +1,128 @@
+#!/usr/bin/env expect
+
+# Usage: expect tests/integration.exp ./cel
+if {$argc != 1} { error "usage: $argv0 path/to/cel" }
+set cel [lindex $argv 0]
+set bindings [file join [file dirname [info script]] bindings]
+set env(SHELL) /bin/sh
+set prompt "cel>"
+set timeout 5
+log_user 0
+
+expect_after {
+    -i $any_spawn_id
+    timeout { error "timed out waiting for output" }
+    eof { error "unexpected process termination: $expect_out(buffer)" }
+}
+
+proc start {name} {
+    global cel bindings prompt spawn_id
+    puts $name
+    spawn -noecho sh -c {exec "$1" < "$2"} sh $cel $bindings
+    expect $prompt
+}
+
+proc expect_exit {status} {
+    expect eof
+    set result [wait]
+    if {[lrange $result 2 end] ne [list 0 $status]} {
+        error "expected exit status $status, got $result"
+    }
+}
+
+proc finish {} {
+    global prompt
+    expect $prompt
+    send "\004"
+    expect_exit 0
+}
+
+start "displays the matched command and executes it without Enter"
+send "ab"
+expect -exact {printf 'foo\n'}
+expect "foo\r\n"
+finish
+
+puts "keeps the prompt off stdout and stderr"
+spawn -noecho sh -c {
+    output=$("$1" < "$2" 2>&1) || exit 1
+    test "$output" = foo
+} sh $cel $bindings
+expect $prompt
+send "a"
+expect "a"
+send "b"
+expect -exact {printf 'foo\n'}
+finish
+
+start "discards the entire unrecognized sequence"
+send "aa"
+expect $prompt
+send "b"
+expect "bar\r\n"
+finish
+
+puts "restores the initial terminal settings before each command"
+spawn -noecho sh -c {
+    stty echo || exit 1
+    original_tty=$(stty -a) || exit 1
+    export original_tty
+    exec "$1" < "$2"
+} sh $cel $bindings
+expect $prompt
+send "e"
+expect "changed\r\n"
+expect $prompt
+send "e"
+expect "changed\r\n"
+finish
+
+start "leaves subsequent input for the command"
+send "ifoo\n"
+expect "received: foo\r\n"
+finish
+
+start "Ctrl-C clears a partial sequence"
+send "a"
+expect "a"
+send "\003"
+expect $prompt
+send "b"
+expect "bar\r\n"
+finish
+
+start "Ctrl-C interrupts the command and preserves the cell"
+send "w"
+expect $prompt
+send "r"
+expect "running\r\n"
+send "\003"
+expect $prompt
+send "p"
+expect "original\r\n"
+finish
+
+start "continues after an unsuccessful command"
+send "f"
+expect "failed\r\n"
+expect $prompt
+send "b"
+expect "bar\r\n"
+finish
+
+puts "Ctrl-D exits during a partial sequence and restores the terminal"
+spawn -noecho sh -c {
+    original=$(stty -a) || exit 1
+    "$1" < "$2" || exit 1
+    test "$(stty -a)" = "$original"
+} sh $cel $bindings
+expect $prompt
+send "a"
+expect "a"
+send "\004"
+expect_exit 0
+
+puts "rejects invalid bindings before starting the session"
+spawn -noecho sh -c {printf 'a:foo\ninvalid' | "$1"} sh $cel
+expect_before -exact $prompt { error "session started with invalid bindings" }
+expect_exit 1

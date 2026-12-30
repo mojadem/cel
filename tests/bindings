@@ -1,0 +1,9 @@
+ab:printf 'foo\n'
+b:printf 'bar\n'
+e:test "$(stty -a)" = "$original_tty" && stty -echo && printf 'changed\n'
+f:printf 'failed\n'; exit 1
+i:read -r line && printf 'received: %s\n' "$line"
+>w:printf 'original\n'
+# Block on the shell builtin read to avoid racing process startup in interrupt tests.
+>r:printf 'replacement\n'; printf 'running\n' >&2; read -r line
+<p:cat
