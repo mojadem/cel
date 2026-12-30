@@ -18,6 +18,16 @@
         src = ./.;
         vendorHash = "sha256-xnRByzFgqxK0E1wbX5pcNlTSfCf2sjD2mPOaWjsXY5A=";
 
+        nativeBuildInputs = [ pkgs.go-md2man ];
+        postInstall = ''
+          {
+            printf '# CEL 1\n'
+            tail -n +2 README.md
+          } | go-md2man -out cel.1
+
+          install -Dm644 cel.1 $out/share/man/man1/cel.1
+        '';
+
         doInstallCheck = true;
         nativeInstallCheckInputs = [ pkgs.expect ];
         installCheckPhase = ''
