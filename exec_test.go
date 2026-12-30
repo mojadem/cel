@@ -78,6 +78,7 @@ func TestExecute(t *testing.T) {
 			}
 
 			cell, err := e.execute(tt.binding, []byte(tt.cell))
+
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -99,9 +100,9 @@ func TestExecuteDefaultShell(t *testing.T) {
 	if err := os.Unsetenv("SHELL"); err != nil {
 		t.Fatal(err)
 	}
-
 	var stdout bytes.Buffer
 	e := executor{stdin: strings.NewReader(""), stdout: &stdout, stderr: io.Discard}
+
 	if _, err := e.execute(binding{command: `printf %s "$0"`}, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -113,6 +114,7 @@ func TestExecuteDefaultShell(t *testing.T) {
 func TestExecuteMissingShell(t *testing.T) {
 	t.Setenv("SHELL", t.TempDir()+"/missing")
 	e := executor{stdin: strings.NewReader(""), stdout: io.Discard, stderr: io.Discard}
+
 	if _, err := e.execute(binding{command: "true"}, nil); err == nil {
 		t.Error("expected an error starting the configured shell")
 	}

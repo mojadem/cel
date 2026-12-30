@@ -49,8 +49,8 @@ func run() (err error) {
 	// Prevent ReadRune from buffering input intended for the next command.
 	input := bufio.NewReader(singleByteReader{tty})
 	e := executor{stdin: tty, stdout: os.Stdout, stderr: os.Stderr}
-	var cell []byte
 
+	var cell []byte
 	for {
 		if _, err := tty.WriteString("cel> "); err != nil {
 			return err
@@ -73,12 +73,12 @@ func run() (err error) {
 				_, err = tty.WriteString("\r\n")
 				return err
 			}
-
 			if unicode.IsPrint(key) {
 				if _, err := tty.WriteString(string(key)); err != nil {
 					return err
 				}
 			}
+
 			keys += string(key)
 			b, kind := match(bindings, keys)
 			if kind == matchPrefix {

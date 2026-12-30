@@ -114,6 +114,7 @@ func TestParseBindings(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			for _, input := range tt.inputs {
 				got, err := parseBindings(strings.NewReader(input))
+
 				if tt.wantErr {
 					if err == nil {
 						t.Errorf("expected error for %q", input)

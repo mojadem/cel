@@ -13,9 +13,6 @@ type executor struct {
 	stderr io.Writer
 }
 
-// execute runs the command and returns the next cell.
-// A failed or interrupted command leaves the cell unchanged
-// and is not a session error.
 func (e executor) execute(b binding, cell []byte) ([]byte, error) {
 	shell, ok := os.LookupEnv("SHELL")
 	if !ok {

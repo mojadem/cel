@@ -1,6 +1,5 @@
 #!/usr/bin/env expect
 
-# Usage: expect tests/integration.exp ./cel
 if {$argc != 1} { error "usage: $argv0 path/to/cel" }
 set cel [lindex $argv 0]
 set bindings [file join [file dirname [info script]] bindings]

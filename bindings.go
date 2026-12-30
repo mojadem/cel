@@ -18,12 +18,15 @@ type binding struct {
 	writeCell bool
 }
 
+// parseBindings parses bindings.
 func parseBindings(r io.Reader) ([]binding, error) {
 	var bindings []binding
+
 	scanner := bufio.NewScanner(r)
 	scanner.Buffer(nil, math.MaxInt)
 	for n := 1; scanner.Scan(); n++ {
 		line := scanner.Text()
+
 		if strings.HasPrefix(line, "#") || strings.TrimSpace(line) == "" {
 			continue
 		}
@@ -32,6 +35,7 @@ func parseBindings(r io.Reader) ([]binding, error) {
 		if !ok {
 			return nil, fmt.Errorf("line %d: missing ':'", n)
 		}
+
 		keys, readCell := strings.CutPrefix(keys, "<")
 		keys, writeCell := strings.CutPrefix(keys, ">")
 		if keys == "" {
@@ -45,6 +49,7 @@ func parseBindings(r io.Reader) ([]binding, error) {
 				return nil, fmt.Errorf("line %d: invalid key sequence %q", n, keys)
 			}
 		}
+
 		bindings = append(bindings, binding{
 			keys:      keys,
 			command:   command,
